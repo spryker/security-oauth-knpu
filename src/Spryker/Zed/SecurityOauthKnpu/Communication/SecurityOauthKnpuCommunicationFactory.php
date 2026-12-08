@@ -17,7 +17,9 @@ use Spryker\Zed\SecurityOauthKnpu\Communication\Initiator\MerchantUserInitiator;
 use Spryker\Zed\SecurityOauthKnpu\Communication\Initiator\MerchantUserInitiatorInterface;
 use Spryker\Zed\SecurityOauthKnpu\Communication\Initiator\UserInitiator;
 use Spryker\Zed\SecurityOauthKnpu\Communication\Initiator\UserInitiatorInterface;
+use Spryker\Zed\SecurityOauthKnpu\Communication\Router\OauthKnpuMerchantPortalRouter;
 use Spryker\Zed\SecurityOauthKnpu\SecurityOauthKnpuDependencyProvider;
+use Symfony\Component\Routing\RouterInterface;
 
 /**
  * @method \Spryker\Zed\SecurityOauthKnpu\SecurityOauthKnpuConfig getConfig()
@@ -46,6 +48,11 @@ class SecurityOauthKnpuCommunicationFactory extends AbstractCommunicationFactory
     public function createOauthUserSecurityBuilderExpander(): OauthUserSecurityBuilderExpanderInterface
     {
         return new OauthUserSecurityBuilderExpander();
+    }
+
+    public function createOauthKnpuMerchantPortalRouter(): RouterInterface
+    {
+        return new OauthKnpuMerchantPortalRouter();
     }
 
     protected function getClientRegistry(): ClientRegistry

@@ -22,7 +22,7 @@ class MerchantUserAuthenticationLinkProvider implements MerchantUserAuthenticati
     /**
      * @uses \Spryker\Zed\SecurityOauthKnpu\Communication\Controller\OauthMerchantUserInitiateController::indexAction()
      */
-    protected const string ROUTE_PATH_OAUTH_MERCHANT_PORTAL_INITIATE = '/security-oauth-knpu/oauth-merchant-user-initiate';
+    public const string ROUTE_PATH_OAUTH_MERCHANT_PORTAL_INITIATE = '/security-oauth-knpu/oauth-merchant-user-initiate';
 
     public function __construct(protected SecurityOauthKnpuConfig $securityOauthKnpuConfig)
     {
