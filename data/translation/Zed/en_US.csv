@@ -14,3 +14,5 @@ Action,Action
 "Add Option","Add Option"
 Key,Key
 Value,Value
+"Redirect URIs","Redirect URIs"
+"Approved return addresses of the frontends, one per line. A sign-in request must match one exactly.","Approved return addresses of the frontends, one per line. A sign-in request must match one exactly."

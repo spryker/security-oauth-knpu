@@ -8,7 +8,7 @@ features:
       tabs:
           - key: federated_authentication
             name: Federated Authentication (SSO)
-            description: SSO provider configuration for Back Office, Merchant Portal, and Storefront.
+            description: SSO provider configuration for Back Office, Merchant Portal, Storefront, Storefront API, and Backend API.
             enabled: true
             order: 100
             groups:
@@ -76,3 +76,49 @@ features:
                         scopes:
                             - global
                             - store
+
+                - key: storefront_api
+                  name: Storefront API
+                  description: OAuth providers available to Storefront API clients, such as single-page and mobile applications.
+                  scopes:
+                      - global
+                      - store
+                  enabled: true
+                  settings:
+                      - key: providers
+                        name: SSO Providers
+                        description: >
+                            Each provider entry enables sign-in through the Storefront API.
+                            client_name must match a key defined in config/Zed/packages/knpu_oauth2_client.yaml and must not be used in the Backend API group.
+                            Redirect URIs are the approved return addresses of the frontends; a sign-in request must match one exactly.
+                        type: json
+                        template: '@SecurityOauthKnpu/Configuration/provider-collection-storefront-api.twig'
+                        default_value: []
+                        enabled: true
+                        secret: false
+                        storefront: false
+                        scopes:
+                            - global
+                            - store
+
+                - key: backend_api
+                  name: Backend API
+                  description: OAuth providers available to Backend API clients, such as single-page applications and tools for Back Office users.
+                  scopes:
+                      - global
+                  enabled: true
+                  settings:
+                      - key: providers
+                        name: SSO Providers
+                        description: >
+                            Each provider entry enables sign-in of Back Office users and merchant users through the Backend API.
+                            client_name must match a key defined in config/GlueBackend/packages/knpu_oauth2_client.yaml and must not be used in the Storefront API group.
+                            Redirect URIs are the approved return addresses of the frontends; a sign-in request must match one exactly.
+                        type: json
+                        template: '@SecurityOauthKnpu/Configuration/provider-collection-backend-api.twig'
+                        default_value: []
+                        enabled: true
+                        secret: false
+                        storefront: false
+                        scopes:
+                            - global

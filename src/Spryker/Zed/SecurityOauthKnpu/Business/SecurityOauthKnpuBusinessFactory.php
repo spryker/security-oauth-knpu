@@ -13,18 +13,35 @@ use KnpU\OAuth2ClientBundle\Client\ClientRegistry;
 use Spryker\Zed\Customer\Business\CustomerFacadeInterface;
 use Spryker\Zed\Kernel\Business\AbstractBusinessFactory;
 use Spryker\Zed\MerchantUser\Business\MerchantUserFacadeInterface;
+use Spryker\Zed\SecurityOauthKnpu\Business\Builder\AuthorizationUrlBuilder;
+use Spryker\Zed\SecurityOauthKnpu\Business\Builder\AuthorizationUrlBuilderInterface;
+use Spryker\Zed\SecurityOauthKnpu\Business\Creator\AuthorizationRequestCreator;
+use Spryker\Zed\SecurityOauthKnpu\Business\Creator\AuthorizationRequestCreatorInterface;
+use Spryker\Zed\SecurityOauthKnpu\Business\Exchanger\AuthorizationCodeExchanger;
+use Spryker\Zed\SecurityOauthKnpu\Business\Exchanger\AuthorizationCodeExchangerInterface;
+use Spryker\Zed\SecurityOauthKnpu\Business\Filter\ProviderConfigFilter;
+use Spryker\Zed\SecurityOauthKnpu\Business\Filter\ProviderConfigFilterInterface;
+use Spryker\Zed\SecurityOauthKnpu\Business\Mapper\ResourceOwnerMapper;
+use Spryker\Zed\SecurityOauthKnpu\Business\Mapper\ResourceOwnerMapperInterface;
 use Spryker\Zed\SecurityOauthKnpu\Business\Provider\MerchantUserAuthenticationLinkProvider;
 use Spryker\Zed\SecurityOauthKnpu\Business\Provider\MerchantUserAuthenticationLinkProviderInterface;
 use Spryker\Zed\SecurityOauthKnpu\Business\Provider\OauthAuthenticationLinkProvider;
 use Spryker\Zed\SecurityOauthKnpu\Business\Provider\OauthAuthenticationLinkProviderInterface;
+use Spryker\Zed\SecurityOauthKnpu\Business\Reader\BackendApiProviderConfigReader;
 use Spryker\Zed\SecurityOauthKnpu\Business\Reader\CustomerIdentityReader;
 use Spryker\Zed\SecurityOauthKnpu\Business\Reader\CustomerIdentityReaderInterface;
+use Spryker\Zed\SecurityOauthKnpu\Business\Reader\IdentityProviderReader;
+use Spryker\Zed\SecurityOauthKnpu\Business\Reader\IdentityProviderReaderInterface;
+use Spryker\Zed\SecurityOauthKnpu\Business\Reader\IdentityProviderResourceOwnerReader;
+use Spryker\Zed\SecurityOauthKnpu\Business\Reader\IdentityProviderResourceOwnerReaderInterface;
 use Spryker\Zed\SecurityOauthKnpu\Business\Reader\MerchantUserIdentityReader;
 use Spryker\Zed\SecurityOauthKnpu\Business\Reader\MerchantUserIdentityReaderInterface;
 use Spryker\Zed\SecurityOauthKnpu\Business\Reader\OauthMerchantPortalResourceOwnerReader;
 use Spryker\Zed\SecurityOauthKnpu\Business\Reader\OauthMerchantPortalResourceOwnerReaderInterface;
 use Spryker\Zed\SecurityOauthKnpu\Business\Reader\OauthUserResourceOwnerReader;
 use Spryker\Zed\SecurityOauthKnpu\Business\Reader\OauthUserResourceOwnerReaderInterface;
+use Spryker\Zed\SecurityOauthKnpu\Business\Reader\ProviderConfigReaderInterface;
+use Spryker\Zed\SecurityOauthKnpu\Business\Reader\StorefrontApiProviderConfigReader;
 use Spryker\Zed\SecurityOauthKnpu\Business\Reader\UserIdentityReader;
 use Spryker\Zed\SecurityOauthKnpu\Business\Reader\UserIdentityReaderInterface;
 use Spryker\Zed\SecurityOauthKnpu\Business\Writer\CustomerIdentityWriter;
@@ -139,5 +156,86 @@ class SecurityOauthKnpuBusinessFactory extends AbstractBusinessFactory
         return new MerchantUserAuthenticationLinkProvider(
             $this->getConfig(),
         );
+    }
+
+    public function createStorefrontApiResourceOwnerReader(): IdentityProviderResourceOwnerReaderInterface
+    {
+        return new IdentityProviderResourceOwnerReader(
+            $this->createStorefrontApiProviderConfigReader(),
+            $this->createAuthorizationCodeExchanger(),
+        );
+    }
+
+    public function createStorefrontApiProviderConfigReader(): ProviderConfigReaderInterface
+    {
+        return new StorefrontApiProviderConfigReader(
+            $this->getConfig(),
+            $this->createProviderConfigFilter(),
+        );
+    }
+
+    public function createBackendApiIdentityProviderReader(): IdentityProviderReaderInterface
+    {
+        return new IdentityProviderReader($this->createBackendApiProviderConfigReader());
+    }
+
+    public function createBackendApiAuthorizationRequestCreator(): AuthorizationRequestCreatorInterface
+    {
+        return new AuthorizationRequestCreator(
+            $this->createBackendApiProviderConfigReader(),
+            $this->createAuthorizationUrlBuilder(),
+        );
+    }
+
+    public function createBackendApiResourceOwnerReader(): IdentityProviderResourceOwnerReaderInterface
+    {
+        return new IdentityProviderResourceOwnerReader(
+            $this->createBackendApiProviderConfigReader(),
+            $this->createAuthorizationCodeExchanger(),
+        );
+    }
+
+    public function createBackendApiProviderConfigReader(): ProviderConfigReaderInterface
+    {
+        return new BackendApiProviderConfigReader(
+            $this->getConfig(),
+            $this->createProviderConfigFilter(),
+        );
+    }
+
+    public function createProviderConfigFilter(): ProviderConfigFilterInterface
+    {
+        return new ProviderConfigFilter($this->getOauthClientRegistry());
+    }
+
+    public function createAuthorizationCodeExchanger(): AuthorizationCodeExchangerInterface
+    {
+        return new AuthorizationCodeExchanger(
+            $this->getOauthClientRegistry(),
+            $this->createResourceOwnerMapper(),
+        );
+    }
+
+    public function createResourceOwnerMapper(): ResourceOwnerMapperInterface
+    {
+        return new ResourceOwnerMapper();
+    }
+
+    public function createStorefrontApiIdentityProviderReader(): IdentityProviderReaderInterface
+    {
+        return new IdentityProviderReader($this->createStorefrontApiProviderConfigReader());
+    }
+
+    public function createStorefrontApiAuthorizationRequestCreator(): AuthorizationRequestCreatorInterface
+    {
+        return new AuthorizationRequestCreator(
+            $this->createStorefrontApiProviderConfigReader(),
+            $this->createAuthorizationUrlBuilder(),
+        );
+    }
+
+    public function createAuthorizationUrlBuilder(): AuthorizationUrlBuilderInterface
+    {
+        return new AuthorizationUrlBuilder($this->getOauthClientRegistry());
     }
 }

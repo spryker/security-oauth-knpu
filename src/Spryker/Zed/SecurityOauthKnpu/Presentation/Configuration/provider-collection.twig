@@ -1,6 +1,7 @@
 {% set currentValue = setting.has_custom_value ? setting.current_value : setting.inherited_value %}
 {% set isDisabled = isEditable is defined and not isEditable %}
 {% set collectionId = 'providers-collection-' ~ setting.key | replace({':': '-'}) %}
+{% set withRedirectUris = withRedirectUris is defined and withRedirectUris %}
 
 <textarea id="setting-{{ setting.key }}"
           class="config-input"
@@ -51,6 +52,16 @@
                        {% if isDisabled %}disabled{% endif %}>
                 <small class="form-text text-muted">{{ 'Optional. Comma-separated list of OAuth scopes to request from the provider.' | trans }}</small>
             </div>
+
+            {% if withRedirectUris %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">{{ 'Redirect URIs' | trans }} <span class="text-danger">*</span></label>
+                    <textarea class="form-control form-control-sm" name="redirect_uris" rows="3"
+                              placeholder="https://shop.example.com/auth/callback"
+                              {% if isDisabled %}disabled{% endif %}></textarea>
+                    <small class="form-text text-muted">{{ 'Approved return addresses of the frontends, one per line. A sign-in request must match one exactly.' | trans }}</small>
+                </div>
+            {% endif %}
 
             <div class="mb-3">
                 <label class="form-label fw-semibold">{{ 'State Prefix' | trans }}</label>
@@ -112,6 +123,18 @@
         return value.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
     }
 
+    function redirectUrisToString(redirectUris) {
+        if (!Array.isArray(redirectUris)) {
+            return '';
+        }
+
+        return redirectUris.join('\n');
+    }
+
+    function stringToRedirectUris(value) {
+        return value.split('\n').map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+    }
+
     function addOptionRow(container, key, value) {
         var node = optionTemplate.content.cloneNode(true);
         var row = node.querySelector('[data-option-row]');
@@ -138,6 +161,11 @@
         entry.querySelector('[name="state_prefix"]').value = (provider && provider.state_prefix) || '';
         entry.querySelector('[name="link_text"]').value = (provider && provider.link_text) || '';
         entry.querySelector('[name="scopes"]').value = provider ? scopesToString(provider.scopes) : '';
+
+        var redirectUrisInput = entry.querySelector('[name="redirect_uris"]');
+        if (redirectUrisInput) {
+            redirectUrisInput.value = provider ? redirectUrisToString(provider.redirect_uris) : '';
+        }
 
         var optionsContainer = entry.querySelector('[data-options-entries]');
         var options = (provider && provider.options) || {};
@@ -178,13 +206,20 @@
                 }
             });
 
-            providers.push({
+            var provider = {
                 client_name: entry.querySelector('[name="client_name"]').value.trim(),
                 state_prefix: entry.querySelector('[name="state_prefix"]').value.trim(),
                 link_text: entry.querySelector('[name="link_text"]').value.trim(),
                 scopes: stringToScopes(entry.querySelector('[name="scopes"]').value),
                 options: options,
-            });
+            };
+
+            var redirectUrisInput = entry.querySelector('[name="redirect_uris"]');
+            if (redirectUrisInput) {
+                provider.redirect_uris = stringToRedirectUris(redirectUrisInput.value);
+            }
+
+            providers.push(provider);
         });
 
         textarea.value = JSON.stringify(providers);

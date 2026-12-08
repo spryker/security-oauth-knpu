@@ -73,11 +73,15 @@
         <property name="linkText" type="string"/>
         <property name="scopes" type="string[]" singular="scope"/>
         <property name="options" type="array" singular="option"/>
+        <property name="redirectUris" type="string[]" singular="redirectUri"/>
     </transfer>
 
     <transfer name="ResourceOwnerRequest">
         <property name="state" type="string"/>
         <property name="code" type="string"/>
+        <property name="provider" type="string"/>
+        <property name="codeVerifier" type="string"/>
+        <property name="redirectUri" type="string"/>
     </transfer>
 
     <transfer name="ResourceOwnerResponse">
@@ -151,6 +155,29 @@
 
     <transfer name="AclEntityMetadataCollection">
         <property name="collection" type="array" singular="aclEntityMetadata" associative="true"/>
+    </transfer>
+
+    <transfer name="ConfigurationScope">
+        <property name="key" type="string"/>
+        <property name="identifier" type="string"/>
+    </transfer>
+
+    <transfer name="IdentityProvider" strict="true">
+        <property name="name" type="string"/>
+        <property name="linkText" type="string"/>
+        <property name="redirectUris" type="string[]" singular="redirectUri"/>
+    </transfer>
+
+    <transfer name="IdentityProviderAuthorizationRequest" strict="true">
+        <property name="identityProvider" type="string"/>
+        <property name="redirectUri" type="string"/>
+        <property name="codeChallenge" type="string"/>
+    </transfer>
+
+    <transfer name="IdentityProviderAuthorizationResponse" strict="true">
+        <property name="isSuccessful" type="bool"/>
+        <property name="authorizationUrl" type="string"/>
+        <property name="state" type="string"/>
     </transfer>
 
 </transfers>

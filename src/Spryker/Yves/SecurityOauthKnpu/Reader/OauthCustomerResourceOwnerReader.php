@@ -136,7 +136,9 @@ class OauthCustomerResourceOwnerReader implements OauthCustomerResourceOwnerRead
     protected function extractEmail(ResourceOwnerInterface $resourceOwner, OauthKnpuProviderConfigTransfer $providerConfig): ?string
     {
         if (method_exists($resourceOwner, 'getEmail')) {
-            return $resourceOwner->getEmail();
+            $email = $resourceOwner->getEmail();
+
+            return $email !== null ? trim($email) : null;
         }
 
         $data = $resourceOwner->toArray();
@@ -146,9 +148,11 @@ class OauthCustomerResourceOwnerReader implements OauthCustomerResourceOwnerRead
             $this->getLogger()->error(
                 sprintf('OAuth provider returned no recognisable email claim for client "%s". Available claim keys: [%s]', $providerConfig->getClientNameOrFail(), implode(', ', array_keys($data))),
             );
+
+            return null;
         }
 
-        return $email;
+        return trim($email);
     }
 
     protected function extractNames(ResourceOwnerInterface $resourceOwner, ResourceOwnerTransfer $resourceOwnerTransfer): void

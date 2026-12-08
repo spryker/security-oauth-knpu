@@ -14,3 +14,5 @@ Action,Aktion
 "Add Option","Option hinzufügen"
 Key,Schlüssel
 Value,Wert
+"Redirect URIs",Weiterleitungs-URIs
+"Approved return addresses of the frontends, one per line. A sign-in request must match one exactly.","Freigegebene Rücksprungadressen der Frontends, eine pro Zeile. Eine Anmeldeanfrage muss genau einer davon entsprechen."
